@@ -1,6 +1,6 @@
 'use client';
 /** Small UI kit (Tailwind). Mobile-first: ≥48 px tap targets, big numbers. */
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export function cx(...c: (string | false | null | undefined)[]) {
@@ -126,31 +126,69 @@ export function Segmented<T extends string>({
   );
 }
 
+/**
+ * On/off switch. The switch is a real <button>, so the surrounding <label> forwards a tap on the text to it
+ * (a <span> is not labelable: tapping the text did nothing) and Space / Enter work natively.
+ */
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; disabled?: boolean }) {
   return (
     <label className={cx('tap flex cursor-pointer items-center gap-3 select-none', disabled && 'opacity-40')}>
-      <span
+      <button
+        type="button"
         role="switch"
         aria-checked={checked}
-        tabIndex={0}
-        onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && !disabled && onChange(!checked)}
+        disabled={disabled}
         onClick={() => !disabled && onChange(!checked)}
         className={cx('relative h-7 w-12 shrink-0 rounded-full transition', checked ? 'bg-saxon' : 'bg-surface-2 border border-line')}
       >
         <span className={cx('absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition', checked ? 'left-[22px]' : 'left-0.5')} />
-      </span>
+      </button>
       {label && <span>{label}</span>}
     </label>
   );
 }
 
-export function Field({ label, children, hint, error }: { label: ReactNode; children: ReactNode; hint?: ReactNode; error?: ReactNode }) {
+/**
+ * Labelled form row. Default renders a `<label>` so tapping the text focuses the input.
+ * Use `as="group"` when the child is a set of buttons: a `<label>` forwards any tap on
+ * it (text or gaps) to the FIRST button inside, which would silently pick an option.
+ */
+export function Field({
+  label,
+  children,
+  hint,
+  error,
+  as = 'label',
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  hint?: ReactNode;
+  error?: ReactNode;
+  as?: 'label' | 'group';
+}) {
+  const id = useId();
+  const extra = (
+    <>
+      {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
+      {error && <span className="mt-1 block text-xs text-bad">{error}</span>}
+    </>
+  );
+  if (as === 'group') {
+    return (
+      <div className="block" role="group" aria-labelledby={`${id}-label`}>
+        <span id={`${id}-label`} className="mb-1 block text-sm font-medium">
+          {label}
+        </span>
+        {children}
+        {extra}
+      </div>
+    );
+  }
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium">{label}</span>
       {children}
-      {hint && !error && <span className="mt-1 block text-xs text-muted">{hint}</span>}
-      {error && <span className="mt-1 block text-xs text-bad">{error}</span>}
+      {extra}
     </label>
   );
 }
