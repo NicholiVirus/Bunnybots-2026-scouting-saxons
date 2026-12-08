@@ -71,7 +71,7 @@ export function ClearScoutingData() {
         <p className="mb-2 text-sm">
           This deletes <b>{what}</b> from every device. Stats, rankings by scouting and the leaderboard start over.
         </p>
-        <p className="mb-3 text-xs text-muted">A server admin can still recover it from the SQL Editor (see the 0004 migration).</p>
+        <p className="mb-3 text-xs text-muted">A server admin can still recover it from the SQL Editor (see the 0006 migration).</p>
         <label className="mb-1 block text-sm">
           Type <b>{CONFIRM_WORD}</b> to confirm
         </label>

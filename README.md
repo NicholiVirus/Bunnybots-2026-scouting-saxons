@@ -60,7 +60,7 @@ Open the site, **Create account**. **The very first account becomes Admin.** Eve
 
 **Master admin:** one account is the master admin. It is always an Admin, cannot be demoted or removed through the app, and is the only account that can demote other admins (admins can still step down themselves). Change it only in SQL Editor: `update public.profiles set is_master = true, role = 'admin' where email = 'someone@example.com';` (and `set is_master = false` on the old one).
 
-**Clear scouting data:** Admin → Raw scouting → *Clear scouting data* wipes match and/or pit scouting on every device (type CLEAR to confirm), e.g. after practice day. Teams, schedule, results, pick lists, photos and users are kept. Rows are soft-deleted, so a mistake can be undone in SQL Editor (see `supabase/migrations/0004_clear_scouting.sql`).
+**Clear scouting data:** Admin → Raw scouting → *Clear scouting data* wipes match and/or pit scouting on every device (type CLEAR to confirm), e.g. after practice day. Teams, schedule, results, pick lists, photos and users are kept. Rows are soft-deleted, so a mistake can be undone in SQL Editor (see `supabase/migrations/0006_clear_scouting.sql`).
 
 > Locked out? In Supabase SQL Editor: `update public.profiles set role = 'admin' where email = 'you@example.com';`
 
@@ -111,6 +111,14 @@ Open the site **once while online** (that caches everything), then:
 **3:00 PM** — **Board**: tap picks/declines as they happen (or it follows the official feed automatically). Send the person at the field the **Quick card** tab. Use **Predictor → Accept / decline helper** if 611 or 526 is invited.
 
 ---
+
+### Video scouting (automatic)
+The [BunnyBotsAutomaticScouting](https://github.com/Alik9151/BunnyBotsAutomaticScouting) system watches each match video (calibrates the cameras from the AprilTags, tracks all six robots, reads bumper numbers, credits PANTRY fills to the robot at the shelf) and sends its results here as **video_reports** — one per robot per match, in the same event vocabulary as a scout's taps.
+- **Setup (once):** run [`supabase/migrations/0004_video_reports.sql`](supabase/migrations/0004_video_reports.sql), then [`0005_video_streams.sql`](supabase/migrations/0005_video_streams.sql), in the Supabase SQL Editor (new installs get both from `setup.sql`).
+- **Getting results in:** on the video PC either `bunnyscout saxon-push event.json --url <Project URL> --anon-key <anon key> --email <strategist or admin account>` (password from `SAXON_PASSWORD` or a prompt; row-level security applies, no service key), or `bunnyscout saxon-export event.json` and import `saxon_video.json` in **Admin → Data sources → Video scouting** (works offline; warns about team numbers that are not in the match lineup).
+- **Live streams (easiest):** paste the event's YouTube or Twitch link in **Admin → Data sources → Live streams** (a video link, or a channel's live link like `youtube.com/@channel/live`, which keeps waiting for the next stream). On the video PC run `bunnyscout saxon-worker event.json --url <Project URL> --anon-key <anon key> --email <strategist or admin account>` and leave it running: it records the stream, finds every match by the field's start sound, names it from the schedule, analyses it and uploads the results a few minutes after each match. The card shows whether the video PC is online, what it is doing, and every match found (a match cut off by a stream drop is marked). **Stop** asks the video PC to stop; past broadcasts work too (give one match start the first time).
+- **Where it shows:** the match page has a **Video scouting** card (video points next to the scouts', *agrees* / *+N* flags, what it scored by level, taxi/park, how sure it was); team pages have a **Video** column in match history.
+- **Stats:** a robot-match no human scouted is filled from the video and labelled **video only**; where a scout covered the robot, the scout's numbers are used and the video is only shown alongside. OVEN pieces from the video are an estimate (the official OVEN count shared by OVEN visits). Reliability, defense rate and the scout-accuracy checks use human scouting only, and a team number that is not in the match's lineup (a misread bumper) is left out of the stats.
 
 ## 5. Pre-event checklist
 
