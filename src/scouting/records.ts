@@ -12,6 +12,7 @@ import { CYCLE_WEIGHT_BY_ROBOT_COUNT } from '@/config/defaults';
 import { INTAKE_SOURCES, SHELVES, type DefenseType, type Mechanism, type MechStatus, type ProblemFlag } from '@/game/harvestHavoc.config';
 import type { Alliance, MatchRow, RobotReport, ScoutEvent, ScoutSubmission, Station, VideoReport } from '@/data/types';
 import { normalizeTeamId } from '@/lib/teamIds';
+import { reconcileWithOfficial } from './official';
 import { cleanVideoEvent } from '@/sources/video';
 import { computeCycles, type CycleOptions, type CycleResult } from './cycles';
 import { emptyTotals, robotPoints, totalsFromEvents, totalsFromOverride, type RobotPoints, type RobotTotals } from './derive';
@@ -68,6 +69,11 @@ export interface TeamMatchRecord {
   pointsSpread: number;
   disagree: boolean;
   totalsOnly: boolean;
+  /** What was scouted, before the field data (Bunnybots Alliance) corrected it. */
+  scoutedTotals: RobotTotals;
+  scoutedPoints: RobotPoints;
+  /** true once the field's results for this match replaced / rescaled the scouted numbers */
+  official: boolean;
 }
 
 export interface BuildRecordsInput {
@@ -276,6 +282,9 @@ export function buildRecords(input: BuildRecordsInput): TeamMatchRecord[] {
       pointsSpread: spread,
       disagree: scouts.length > 1 && spread > input.disagreePoints,
       totalsOnly: scouts.every((s) => !!s.report?.totals_override),
+      scoutedTotals: totals,
+      scoutedPoints: points,
+      official: false,
     });
   }
   // gaps: robot-matches only the video scout saw
@@ -315,7 +324,10 @@ export function buildRecords(input: BuildRecordsInput): TeamMatchRecord[] {
       pointsSpread: 0,
       disagree: false,
       totalsOnly: false,
+      scoutedTotals: side.totals,
+      scoutedPoints: side.points,
+      official: false,
     });
   }
-  return records.sort((a, b) => (a.compLevel === b.compLevel ? a.matchNumber - b.matchNumber : a.compLevel === 'qm' ? -1 : 1));
+  return reconcileWithOfficial(records, input.matches).sort((a, b) => (a.compLevel === b.compLevel ? a.matchNumber - b.matchNumber : a.compLevel === 'qm' ? -1 : 1));
 }

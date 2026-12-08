@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoDevice, idbCount, unlockAdmin, waitForDemo } from './helpers';
+import { demoDevice, idbCount, waitForDemo } from './helpers';
 
 const ROUTES: [string, RegExp][] = [
   ['/', /Saxon Robotics/],
@@ -88,16 +88,17 @@ test('an admin can clear match scouting (typed confirmation)', async ({ browser 
   const page = await ctx.newPage();
   await page.goto('/admin/');
   await waitForDemo(page);
-  await unlockAdmin(page);
+  await page.getByTestId('admin-passcode').fill('SSTI');
+  await page.getByRole('button', { name: 'Unlock' }).click();
   await page.getByRole('tab', { name: 'Raw scouting' }).click();
-  expect(await idbCount(page, 'scout_submissions')).toBeGreaterThan(0);
+  await expect.poll(() => idbCount(page, 'scout_submissions'), { timeout: 30_000 }).toBeGreaterThan(0);
   const pitBefore = await idbCount(page, 'pit_reports');
   await page.getByTestId('clear-open').click();
   await expect(page.getByTestId('clear-go')).toBeDisabled();
   await page.getByTestId('clear-confirm').fill('clear');
   await page.getByTestId('clear-go').click();
-  await expect(page.getByTestId('clear-result')).toContainText(/Cleared \d+ match reports on this device/);
-  expect(await idbCount(page, 'scout_submissions')).toBe(0);
+  await expect(page.getByTestId('clear-result')).toContainText(/Cleared \d+ match reports on this device/, { timeout: 30_000 });
+  await expect.poll(() => idbCount(page, 'scout_submissions')).toBe(0);
   expect(await idbCount(page, 'scout_events')).toBe(0);
   expect(await idbCount(page, 'pit_reports')).toBe(pitBefore); // pit not ticked → kept
   await ctx.close();

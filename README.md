@@ -188,6 +188,8 @@ src/app/       pages (static export)          supabase/   migration, seed, RLS t
 - **Cycle time** = time between scoring placements in teleop (first cycle from 0:15; the endgame haul is the last cycle). Placements < 3 s apart with no intake between count as one multi-piece delivery (configurable; 0 = literal). Died/disabled time is excluded; cycles > 60 s are "long gaps". Cycle stats weight 1-robot scouts highest.
 - **Duplicate coverage:** counts are averaged, timestamps come from the scout who watched the fewest robots, big disagreements are flagged.
 - **Win %** = Φ((μ_red − μ_blue) / √(σ²_red + σ²_blue)); teams with < 2 matches blend toward OPR / cycle-implied points / the event average ("estimate").
+- **Field data wins over scouting:** once the Bunnybots Alliance posts a match, each robot's taxi, park and haul come from the field, and each alliance's scouted Pantry / Oven placements are rescaled to the field's final counts (pieces that shifted levels or fell off stop counting). With all 3 robots scouted the shares add up exactly; with a robot unscouted they are only scaled down. Raw scouting is kept for scout accuracy. Scouts do not report parking.
+- **Scout points (leaderboard):** 10 per match scouted (1 robot or 3, same points), +10% for each match scouted right after the previous one, 8 per pit profile, 2 per match with a note, up to 50 for accuracy vs the field data.
 - **Capped alliance simulation** (bonus-RP odds, fit, simulator, bracket): 5 pieces per shelf with value-ordered cascade, cakes only via 3 oven carrots → 1 cake (max 9 + 1 prestaged, oven cakes recycle), hauls ≤ 3 when parked. Seeded Monte Carlo, ≥ 2,000 runs.
 
 ### Security model

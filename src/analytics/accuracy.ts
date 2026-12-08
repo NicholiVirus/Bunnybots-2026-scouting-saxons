@@ -26,7 +26,8 @@ function officialPieces(m: MatchRow, side: Alliance): number | null {
 }
 
 function scoutedPieces(r: TeamMatchRecord): number {
-  const t = r.totals;
+  // raw scouting, before the field data corrected it
+  const t = r.scoutedTotals;
   return (
     SHELVES.reduce((a, s) => a + t.auto.pantry.carrot[s] + t.auto.pantry.cake[s] + t.teleop.pantry.carrot[s] + t.teleop.pantry.cake[s], 0) +
     t.auto.unknownLevelCarrots +

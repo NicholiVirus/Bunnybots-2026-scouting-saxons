@@ -23,10 +23,31 @@ describe('scout leaderboard', () => {
     const rows = buildLeaderboard(subs, reports, pit, acc);
     const ava = rows.find((r) => r.name === 'Ava')!;
     const ben = rows.find((r) => r.name === 'Ben')!;
-    expect(ava).toMatchObject({ matches: 2, robots: 4, multiRobot: 1, notes: 1 });
+    expect(ava).toMatchObject({ matches: 1, robots: 4, multiRobot: 1, notes: 1 }); // a and b are both Q1
     expect(ava.accuracy).toBeCloseTo(0.85, 6);
     expect(ben).toMatchObject({ matches: 1, pit: 1 });
     expect(rows[0].name).toBe('Ava');
+  });
+});
+
+describe('scout points', () => {
+  const matches = [1, 2, 3, 4, 5].map((n) => ({ key: `Q${n}`, comp_level: 'qm' as const, match_number: n }));
+  it('no extra points for watching several robots at once', () => {
+    const one = buildLeaderboard([sub('a', 'One', ['611'])], [], [], new Map(), { matches });
+    const three = buildLeaderboard([sub('b', 'Three', ['611', '449', '321'])], [], [], new Map(), { matches });
+    expect(one[0].points).toBe(10);
+    expect(three[0].points).toBe(10);
+  });
+
+  it('matches scouted in a row earn a 10% bonus', () => {
+    const inRow = ['Q1', 'Q2', 'Q3'].map((k, i) => sub(`r${i}`, 'Row', ['611'], { match_key: k }));
+    const gaps = ['Q1', 'Q3', 'Q5'].map((k, i) => sub(`g${i}`, 'Gaps', ['611'], { match_key: k }));
+    const rows = buildLeaderboard([...inRow, ...gaps], [], [], new Map(), { matches });
+    const row = rows.find((r) => r.name === 'Row')!;
+    const gap = rows.find((r) => r.name === 'Gaps')!;
+    expect(row).toMatchObject({ matches: 3, bestStreak: 3, streakMatches: 2, points: 32 }); // 30 + 2 × 1
+    expect(gap).toMatchObject({ matches: 3, bestStreak: 1, streakMatches: 0, points: 30 });
+    expect(rows[0].name).toBe('Row');
   });
 });
 

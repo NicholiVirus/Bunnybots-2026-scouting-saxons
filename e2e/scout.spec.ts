@@ -17,7 +17,7 @@ test('scout a match with 3 robots: taps, undo, post-match, submit, QR to a secon
   const team = firstTeam!.replace('robot-', '');
   await page.getByTestId('start').click();
 
-  // Live: clock running, tap L3 carrot ×3, undo one, cake L2 ×1, taxi, park + haul
+  // Live: clock running, tap L3 carrot ×3, undo one, cake L2 ×1, taxi, haul (no Park button: parking comes from the field)
   await expect(page.getByTestId('clock')).toBeVisible();
   await page.getByTestId(`${team}-taxi`).click();
   for (let i = 0; i < 3; i++) await page.getByTestId(`${team}-carrot-L3-plus`).click();
@@ -25,7 +25,7 @@ test('scout a match with 3 robots: taps, undo, post-match, submit, QR to a secon
   await expect(page.getByTestId(`${team}-carrot-L3-count`)).toHaveText('2');
   await page.getByTestId(`${team}-cake-L2-plus`).click();
   await page.getByTestId(`${team}-intake-source`).click();
-  await page.getByTestId(`${team}-park`).click();
+  await expect(page.getByTestId(`${team}-park`)).toHaveCount(0);
   await page.getByTestId(`${team}-haul-cake-plus`).click();
   await page.getByTestId(`${team}-flag-died`).click();
   await page.getByTestId('match-ended').click();

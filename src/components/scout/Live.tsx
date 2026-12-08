@@ -303,7 +303,6 @@ function RobotPanel({
   const haulTotal = count({ action: 'haul' });
   const tapScore = (piece: Piece, target: Target) => s.tap({ team_id: team, action: 'score', piece, target });
   const undoScore = (piece: Piece, target: Target) => s.undo({ team_id: team, action: 'score', piece, target });
-  const parked = count({ action: 'park' }) > 0;
   const taxi = count({ action: 'taxi' }) > 0;
 
   const toggleFlag = (f: ProblemFlag) => {
@@ -408,15 +407,7 @@ function RobotPanel({
 
       <div className={cx('rounded-2xl p-2', phase === 'endgame' ? 'bg-saxon/10 ring-1 ring-saxon' : 'bg-surface-2/50')}>
         <div className="mb-1 text-xs font-semibold text-muted">ENDGAME</div>
-        <div className="mb-2 flex flex-wrap gap-2">
-          <Pill
-            on={parked}
-            onClick={() => (parked ? s.removeAll({ team_id: team, action: 'park' }) : s.tap({ team_id: team, action: 'park' }))}
-            testId={`${team}-park`}
-          >
-            Parked {parked ? '✓' : ''}
-          </Pill>
-        </div>
+        <p className="mb-2 text-[11px] text-muted">Parking comes from the field system. Count the haul only if the robot is parked.</p>
         <div className={cx('grid gap-2', compact ? 'grid-cols-1' : 'grid-cols-2')}>
           <Counter
             label="Haul carrots"

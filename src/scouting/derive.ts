@@ -45,7 +45,7 @@ const sortEv = (a: ScoutEvent, b: ScoutEvent) => a.t_ms - b.t_ms || a.id.localeC
 export function totalsFromEvents(events: readonly ScoutEvent[]): RobotTotals {
   const t = emptyTotals();
   t.auto.taxi = false;
-  t.parked = false;
+  let parkTapped = false;
   const flags = new Set<ProblemFlag>();
   for (const e of [...events].sort(sortEv)) {
     switch (e.action) {
@@ -59,8 +59,8 @@ export function totalsFromEvents(events: readonly ScoutEvent[]): RobotTotals {
       case 'taxi':
         t.auto.taxi = true;
         break;
-      case 'park':
-        t.parked = true;
+      case 'park': // older app versions had a Park button; scouts no longer report parking
+        parkTapped = true;
         break;
       case 'haul':
         if (e.piece) t.haul[e.piece]++;
@@ -84,6 +84,9 @@ export function totalsFromEvents(events: readonly ScoutEvent[]): RobotTotals {
   // haul is capped at 3 pieces combined (G14 / Harvest Haul rule)
   const over = t.haul.carrot + t.haul.cake - G.haul.maxPiecesPerRobot;
   if (over > 0) t.haul.carrot = Math.max(0, t.haul.carrot - over);
+  // Parking comes from the field system (Bunnybots Alliance). Until it arrives, a robot holding a
+  // haul must have been parked (haul only counts when parked); otherwise unknown.
+  t.parked = parkTapped || t.haul.carrot + t.haul.cake > 0 ? true : null;
   t.flags = [...flags];
   return t;
 }

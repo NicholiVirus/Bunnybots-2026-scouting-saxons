@@ -13,21 +13,22 @@ export default function LeaderboardPage() {
   const subs = useLiveQuery(() => db.scout_submissions.toArray(), [], []);
   const reports = useLiveQuery(() => db.robot_reports.toArray(), [], []);
   const pit = useLiveQuery(() => db.pit_reports.toArray(), [], []);
-  const matches = useMatches() ?? [];
+  const matchRows = useMatches();
+  const matches = useMemo(() => matchRows ?? [], [matchRows]);
   const model = useAnalytics();
   const [scope, setScope] = useState<'day' | 'all'>('all');
   const today = new Date();
   const day = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   const rows = useMemo(() => {
     const acc = model ? accuracyBySubmission(allianceChecks(matches, model.records)) : new Map<string, number[]>();
-    return buildLeaderboard(subs, reports, pit, acc, { day: scope === 'day' ? day : null });
+    return buildLeaderboard(subs, reports, pit, acc, { day: scope === 'day' ? day : null, matches });
   }, [subs, reports, pit, matches, model, scope, day]);
   const me = whoAmI();
 
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle
-        sub="Matches scouted, pit profiles, post-match reports and accuracy vs the official breakdown"
+        sub="10 pts per match (one robot or three, same points) · +10% for each match scouted in a row · 8 per pit profile · 2 per noted match · up to 50 for accuracy vs the Bunnybots Alliance"
         actions={
           <Segmented
             value={scope}
@@ -51,7 +52,7 @@ export default function LeaderboardPage() {
                 <th className="p-2">#</th>
                 <th className="p-2">Scout</th>
                 <th className="p-2 text-right">Matches</th>
-                <th className="p-2 text-right">Robots</th>
+                <th className="p-2 text-right" title="Longest run of back-to-back matches; each match after the first earns +10%">Best streak</th>
                 <th className="p-2 text-right">Pit</th>
                 <th className="p-2 text-right">Reports</th>
                 <th className="p-2 text-right" title="1 − |scouted − official| ÷ official, on alliances whose 3 robots were all scouted">
@@ -75,7 +76,7 @@ export default function LeaderboardPage() {
                     </div>
                   </td>
                   <td className="p-2 text-right tnum">{r.matches}</td>
-                  <td className="p-2 text-right tnum">{r.robots}</td>
+                  <td className="p-2 text-right tnum">{r.bestStreak}</td>
                   <td className="p-2 text-right tnum">{r.pit}</td>
                   <td className="p-2 text-right tnum">{r.reports}</td>
                   <td className="p-2 text-right tnum">
