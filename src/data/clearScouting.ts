@@ -21,7 +21,7 @@ export interface ClearResult {
   server: boolean;
 }
 
-const MATCH_OUTBOX = new Set(['scouting_bundle', 'scout_submissions', 'robot_reports', 'scout_events']);
+const MATCH_OUTBOX = new Set(['scouting_bundle', 'scout_submissions', 'robot_reports', 'scout_events', 'video_reports']);
 
 export async function clearScoutingData(scope: ClearScope): Promise<ClearResult> {
   if (!scope.match && !scope.pit) throw new Error('Pick what to clear.');
@@ -38,12 +38,13 @@ export async function clearScoutingData(scope: ClearScope): Promise<ClearResult>
   }
 
   const local = { match_submissions: 0, pit_reports: 0 };
-  await db.transaction('rw', [db.scout_submissions, db.robot_reports, db.scout_events, db.pit_reports, db.outbox], async () => {
+  await db.transaction('rw', [db.scout_submissions, db.robot_reports, db.scout_events, db.video_reports, db.pit_reports, db.outbox], async () => {
     if (scope.match) {
       local.match_submissions = await db.scout_submissions.count();
       await db.scout_submissions.clear();
       await db.robot_reports.clear();
       await db.scout_events.clear();
+      await db.video_reports.clear();
     }
     if (scope.pit) {
       local.pit_reports = await db.pit_reports.count();

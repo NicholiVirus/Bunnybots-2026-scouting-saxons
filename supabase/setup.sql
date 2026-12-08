@@ -1065,6 +1065,8 @@ end $$;
 --     where deleted_at >= now() - interval '1 hour';
 --    update public.robot_reports set deleted_at = null
 --     where deleted_at >= now() - interval '1 hour';
+--    update public.video_reports set deleted_at = null
+--     where deleted_at >= now() - interval '1 hour';
 --    update public.pit_reports set deleted_at = null
 --     where deleted_at >= now() - interval '1 hour';
 --
@@ -1089,6 +1091,7 @@ begin
      where r.submission_id = s.id and s.deleted_at is null and r.deleted_at is null;
     update public.scout_submissions set deleted_at = now() where deleted_at is null;
     get diagnostics n_match = row_count;
+    update public.video_reports set deleted_at = now() where deleted_at is null;
   end if;
 
   if coalesce(p_pit, false) then

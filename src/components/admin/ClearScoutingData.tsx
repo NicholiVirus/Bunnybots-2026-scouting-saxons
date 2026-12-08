@@ -52,7 +52,7 @@ export function ClearScoutingData() {
       <div className="mb-3 flex flex-wrap gap-4 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" data-testid="clear-match" checked={match} onChange={(e) => setMatch(e.target.checked)} />
-          Match scouting ({counts.match})
+          Match scouting ({counts.match}, incl. video scouting)
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" data-testid="clear-pit" checked={pit} onChange={(e) => setPit(e.target.checked)} />
