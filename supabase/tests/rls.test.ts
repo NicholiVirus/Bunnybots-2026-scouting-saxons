@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const root = path.resolve(__dirname, '..');
 const shim = readFileSync(path.join(root, 'tests', 'supabase-shim.sql'), 'utf8');
-const migration = ['0001_init.sql', '0002_admin_passcode.sql', '0003_master_admin.sql'].map((f) => readFileSync(path.join(root, 'migrations', f), 'utf8')).join('\n');
+const migration = ['0001_init.sql', '0002_admin_passcode.sql', '0003_master_admin.sql', '0004_clear_scouting.sql'].map((f) => readFileSync(path.join(root, 'migrations', f), 'utf8')).join('\n');
 const seed = readFileSync(path.join(root, 'seed.sql'), 'utf8');
 
 const U = {
@@ -397,5 +397,32 @@ describe('Master admin', () => {
     await asUser(M);
     const list = await rows(`select id, is_master from public.admin_list_profiles()`);
     expect(list[0]).toMatchObject({ id: M, is_master: true });
+  });
+});
+
+describe('Clear scouting data', () => {
+  it('non-admins cannot clear', async () => {
+    await asUser(U.strategist);
+    await expect(rows(`select public.admin_clear_scouting(true, true)`)).rejects.toThrow(/only an admin/);
+    await asAnon();
+    await expect(rows(`select public.admin_clear_scouting(true, true)`)).rejects.toThrow(/permission denied/i);
+  });
+
+  it('an admin soft-deletes match + pit scouting and leaves one audit line', async () => {
+    await asSuper();
+    const liveSubs = Number((await rows(`select count(*) n from public.scout_submissions where deleted_at is null`))[0].n);
+    expect(liveSubs).toBeGreaterThan(0);
+    await db.query(`insert into public.pit_reports (id, team_id, author_name) values ($1, '611', 'x')`, [crypto.randomUUID()]);
+    await asUser(U.admin);
+    const r = (await rows(`select public.admin_clear_scouting(true, true) as r`))[0].r as Record<string, number>;
+    expect(r.match_submissions).toBe(liveSubs);
+    expect(r.pit_reports).toBeGreaterThan(0);
+    await asSuper();
+    expect(Number((await rows(`select count(*) n from public.scout_submissions where deleted_at is null`))[0].n)).toBe(0);
+    expect(Number((await rows(`select count(*) n from public.robot_reports where deleted_at is null`))[0].n)).toBe(0);
+    expect(Number((await rows(`select count(*) n from public.pit_reports where deleted_at is null`))[0].n)).toBe(0);
+    // rows are kept (recoverable) and bump updated_at so devices pull the delete
+    expect(Number((await rows(`select count(*) n from public.scout_submissions`))[0].n)).toBe(liveSubs);
+    expect((await rows(`select 1 from public.audit_log where table_name = 'scouting' and row_key = 'clear'`)).length).toBe(1);
   });
 });

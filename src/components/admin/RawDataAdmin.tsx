@@ -12,6 +12,7 @@ import { scoutKey } from '@/analytics/leaderboard';
 import { displayTeam } from '@/lib/teamIds';
 import { mean } from '@/lib/stats';
 import { Badge, Button, Card, Segmented, cx, fmt, pct } from '@/components/ui';
+import { ClearScoutingData } from './ClearScoutingData';
 
 export function RawDataAdmin() {
   const subs = useLiveQuery(() => db.scout_submissions.toArray(), [], []);
@@ -112,6 +113,7 @@ export function RawDataAdmin() {
         </ul>
         <p className="mt-2 text-xs text-muted">Discarded submissions are excluded from every stat. Only admins can discard (enforced by the database).</p>
       </Card>
+      <ClearScoutingData />
     </div>
   );
 }

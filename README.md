@@ -60,6 +60,8 @@ Open the site, **Create account**. **The very first account becomes Admin.** Eve
 
 **Master admin:** one account is the master admin. It is always an Admin, cannot be demoted or removed through the app, and is the only account that can demote other admins (admins can still step down themselves). Change it only in SQL Editor: `update public.profiles set is_master = true, role = 'admin' where email = 'someone@example.com';` (and `set is_master = false` on the old one).
 
+**Clear scouting data:** Admin → Raw scouting → *Clear scouting data* wipes match and/or pit scouting on every device (type CLEAR to confirm), e.g. after practice day. Teams, schedule, results, pick lists, photos and users are kept. Rows are soft-deleted, so a mistake can be undone in SQL Editor (see `supabase/migrations/0004_clear_scouting.sql`).
+
 > Locked out? In Supabase SQL Editor: `update public.profiles set role = 'admin' where email = 'you@example.com';`
 
 ### 2.7 Alternative host: Cloudflare Pages (free, any use)
