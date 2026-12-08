@@ -22,3 +22,4 @@ public/workers/
 # vercel
 .vercel
 .env*
+tmp-tutorial/
