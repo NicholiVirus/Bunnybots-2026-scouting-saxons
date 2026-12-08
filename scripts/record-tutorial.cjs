@@ -19,6 +19,8 @@ const W = 412, H = 860;
   await ctx.addInitScript(() => {
     if (!localStorage.getItem('hh:prefs:v1'))
       localStorage.setItem('hh:prefs:v1', JSON.stringify({ demo: true, splashEnabled: false, scoutName: 'Alex', localRole: 'scout' }));
+    // skip the team PIN screen: the PIN must never appear in the tutorial video
+    localStorage.setItem('hh:hub-unlocked', 'a2ce0d31c0cc004975216cd3f7339d949d29bc93e283ddfa64f763c827786cfd');
   });
   // warm up demo data in a throwaway page so the recording starts clean
   const warm = await ctx.newPage();

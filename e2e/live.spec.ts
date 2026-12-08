@@ -48,6 +48,7 @@ test('live mode: pulls from the results API and picks up a new result within 30 
     const ctx = await browser.newContext();
     await ctx.addInitScript(() => {
       if (!localStorage.getItem('hh:prefs:v1')) localStorage.setItem('hh:prefs:v1', JSON.stringify({ splashEnabled: false, localRole: 'admin', scoutName: 'Lead' }));
+      localStorage.setItem('hh:hub-unlocked', 'a2ce0d31c0cc004975216cd3f7339d949d29bc93e283ddfa64f763c827786cfd');
     });
     const page = await ctx.newPage();
     await page.goto('/admin/');

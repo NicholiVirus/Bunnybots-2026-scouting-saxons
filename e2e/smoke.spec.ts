@@ -103,3 +103,19 @@ test('an admin can clear match scouting (typed confirmation)', async ({ browser 
   expect(await idbCount(page, 'pit_reports')).toBe(pitBefore); // pit not ticked → kept
   await ctx.close();
 });
+
+test('a new device must enter the team PIN once', async ({ browser }) => {
+  const ctx = await browser.newContext();
+  await demoDevice(ctx, {}, { hubLocked: true });
+  const page = await ctx.newPage();
+  await page.goto('/scout/');
+  await expect(page.getByTestId('hub-pin')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Scout' })).toHaveCount(0);
+  await page.getByTestId('hub-pin').fill('1234');
+  await expect(page.getByTestId('hub-pin-error')).toBeVisible();
+  await page.getByTestId('hub-pin').fill('0611');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Scout/);
+  await page.reload(); // remembered on this device
+  await expect(page.getByTestId('hub-pin')).toHaveCount(0);
+  await ctx.close();
+});

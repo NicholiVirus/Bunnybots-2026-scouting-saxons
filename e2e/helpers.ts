@@ -1,10 +1,17 @@
 import type { BrowserContext, Page } from '@playwright/test';
 
+/** sha256 of the team PIN: test devices start already past the PIN screen. */
+export const HUB_UNLOCKED = 'a2ce0d31c0cc004975216cd3f7339d949d29bc93e283ddfa64f763c827786cfd';
+
 /** Start a device in the demo sandbox (449's simulated event, local-only). */
-export async function demoDevice(ctx: BrowserContext, extra: Record<string, unknown> = {}) {
-  await ctx.addInitScript((prefs) => {
-    if (!localStorage.getItem('hh:prefs:v1')) localStorage.setItem('hh:prefs:v1', JSON.stringify(prefs));
-  }, { demo: true, splashEnabled: false, scoutName: 'E2E Scout', localRole: 'admin', ...extra });
+export async function demoDevice(ctx: BrowserContext, extra: Record<string, unknown> = {}, opts: { hubLocked?: boolean } = {}) {
+  await ctx.addInitScript(
+    ({ prefs, hub }) => {
+      if (!localStorage.getItem('hh:prefs:v1')) localStorage.setItem('hh:prefs:v1', JSON.stringify(prefs));
+      if (hub && !localStorage.getItem('hh:hub-unlocked')) localStorage.setItem('hh:hub-unlocked', hub);
+    },
+    { prefs: { demo: true, splashEnabled: false, scoutName: 'E2E Scout', localRole: 'admin', ...extra }, hub: opts.hubLocked ? null : HUB_UNLOCKED },
+  );
 }
 
 /** Wait until demo data has been loaded into IndexedDB. */

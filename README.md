@@ -58,6 +58,8 @@ Open the site, **Create account**. **The very first account becomes Admin.** Eve
 
 **More admins:** anyone signed in can open **Admin** and enter the admin passcode (default `SSTI`) to become an Admin. The server checks the passcode (`public.claim_admin`), allows 5 wrong tries per 15 minutes per account, and the role change lands in the audit log. To change the passcode, run in SQL Editor: `update private.admin_passcode set sha256 = encode(sha256(convert_to(upper('NEWCODE'), 'UTF8')), 'hex');` and update `PASSCODE_SHA256` in `src/components/admin/PasscodeGate.tsx`.
 
+**Team PIN:** the first time the app opens on a device it asks for the 4-digit team PIN (ask the scouting lead); the device then stays unlocked. To change it, put the SHA-256 of the new PIN in `HUB_PIN_SHA256` in `src/components/HubGate.tsx` and redeploy. This keeps strangers out of the hub; data is still protected by sign-in and row-level security.
+
 **Master admin:** one account is the master admin. It is always an Admin, cannot be demoted or removed through the app, and is the only account that can demote other admins (admins can still step down themselves). Change it only in SQL Editor: `update public.profiles set is_master = true, role = 'admin' where email = 'someone@example.com';` (and `set is_master = false` on the old one).
 
 **Clear scouting data:** Admin → Raw scouting → *Clear scouting data* wipes match and/or pit scouting on every device (type CLEAR to confirm), e.g. after practice day. Teams, schedule, results, pick lists, photos and users are kept. Rows are soft-deleted, so a mistake can be undone in SQL Editor (see `supabase/migrations/0006_clear_scouting.sql`).
