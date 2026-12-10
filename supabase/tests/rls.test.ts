@@ -5,13 +5,14 @@
  *   npm run test:rls
  */
 import { PGlite } from '@electric-sql/pglite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const root = path.resolve(__dirname, '..');
 const shim = readFileSync(path.join(root, 'tests', 'supabase-shim.sql'), 'utf8');
-const migration = ['0001_init.sql', '0002_admin_passcode.sql', '0003_master_admin.sql', '0004_video_reports.sql', '0005_video_streams.sql', '0006_clear_scouting.sql'].map((f) => readFileSync(path.join(root, 'migrations', f), 'utf8')).join('\n');
+// every migration, in order: a new one is tested automatically
+const migration = readdirSync(path.join(root, 'migrations')).filter((f) => f.endsWith('.sql')).sort().map((f) => readFileSync(path.join(root, 'migrations', f), 'utf8')).join('\n');
 const seed = readFileSync(path.join(root, 'seed.sql'), 'utf8');
 
 const U = {

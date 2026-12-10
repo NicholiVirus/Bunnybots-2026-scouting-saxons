@@ -22,7 +22,8 @@
     "seed:sql": "node scripts/generate-seed.mjs",
     "keepalive": "node scripts/keepalive.mjs",
     "loadtest": "node scripts/loadtest.mjs",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "check": "npm run typecheck && npm run test && npm run build",
+    "test:safety": "vitest run supabase/tests/data-safety.test.ts src/data/db.upgrade.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

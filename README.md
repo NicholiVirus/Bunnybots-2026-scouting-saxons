@@ -58,6 +58,23 @@ Open the site, **Create account**. **The very first account becomes Admin.** Eve
 
 **More admins:** anyone signed in can open **Admin** and enter the admin passcode (default `SSTI`) to become an Admin. The server checks the passcode (`public.claim_admin`), allows 5 wrong tries per 15 minutes per account, and the role change lands in the audit log. To change the passcode, run in SQL Editor: `update private.admin_passcode set sha256 = encode(sha256(convert_to(upper('NEWCODE'), 'UTF8')), 'hex');` and update `PASSCODE_SHA256` in `src/components/admin/PasscodeGate.tsx`.
 
+## Updating safely (scouting data)
+
+Every update is checked so it cannot corrupt or lose scouting:
+
+- **Automatic checks** (`npm run test:safety`, also part of `npm test`): database migrations must be additive (no dropping or truncating tables, no dropping or retyping columns, no deleting scouting rows unless the line is marked `-- data-safety: ok (why)`); re-running every migration on a database full of scouting must change nothing; phone database upgrades must keep all scouting, including changes not yet sent.
+- **Stale copies are ignored by the server:** an old draft, an older re-send or a cleared submission can no longer overwrite submitted scouting (`submit_scouting`, migration 0007).
+- **History:** every earlier version of submitted scouting, pit and video reports is kept in `private.scouting_history`.
+- **Backups:** Admin → Raw scouting → **Back up now** (also automatic before *Clear scouting data*). The newest 10 are kept in `private.scouting_snapshots`.
+- **App updates never reload mid-match**, and unsent scouting stays on the phone until the server accepts it.
+
+**Before changing the live database:**
+1. Admin → Raw scouting → **Back up now** (or in SQL Editor: `select private.snapshot_scouting('before 0008');`)
+2. `npm test` and `npm run build`
+3. Run the new migration file in Supabase SQL Editor, then deploy.
+
+**Restoring scouting (SQL Editor):** `select id, at, label, counts from private.scouting_snapshots order by id desc;` then `select private.restore_scouting(<id>);`. Rows from that backup are put back; rows added later are kept. A backup of the current state is taken first, so a restore can be undone. Single rows: `select * from private.scouting_history where row_key = '<id>' order by at desc;`
+
 **Team PIN:** the first time the app opens on a device it asks for the 4-digit team PIN (ask the scouting lead); the device then stays unlocked. To change it, put the SHA-256 of the new PIN in `HUB_PIN_SHA256` in `src/components/HubGate.tsx` and redeploy. This keeps strangers out of the hub; data is still protected by sign-in and row-level security.
 
 **Master admin:** one account is the master admin. It is always an Admin, cannot be demoted or removed through the app, and is the only account that can demote other admins (admins can still step down themselves). Change it only in SQL Editor: `update public.profiles set is_master = true, role = 'admin' where email = 'someone@example.com';` (and `set is_master = false` on the old one).

@@ -678,8 +678,8 @@ begin
     submitted_at = excluded.submitted_at, source = excluded.source, app_version = excluded.app_version,
     deleted_at = excluded.deleted_at;
 
-  delete from public.scout_events where submission_id = sid;
-  delete from public.robot_reports where submission_id = sid;
+  delete from public.scout_events where submission_id = sid; -- data-safety: ok (replaced below)
+  delete from public.robot_reports where submission_id = sid; -- data-safety: ok (replaced below)
 
   insert into public.robot_reports (
     id, submission_id, team_id, station, note, driver_rating, defense_played, defense_type, defense_rating,
@@ -696,7 +696,9 @@ begin
 end $$;
 
 -- Admin-only: list accounts with e-mails (emails are hidden from other members)
-create or replace function public.admin_list_profiles()
+-- (0003 adds is_master to the result; dropping first keeps this file re-runnable after it)
+drop function if exists public.admin_list_profiles();
+create function public.admin_list_profiles()
 returns table (id uuid, display_name text, email text, role public.app_role, created_at timestamptz)
 language plpgsql stable security definer set search_path = public as $$
 begin

@@ -60,3 +60,30 @@ export async function clearScoutingData(scope: ClearScope): Promise<ClearResult>
 
   return server ? { ...counts, server } : { ...local, server };
 }
+
+export interface BackupInfo {
+  id: number;
+  at: string;
+  label: string;
+  counts: Record<string, number>;
+}
+
+function serverOrThrow() {
+  if (!serverSyncActive()) throw new Error('Server backups need a connected Supabase project. Use Exports → full export on this device instead.');
+  const sb = getSupabase();
+  if (!sb) throw new Error('Not connected to the server.');
+  return sb;
+}
+
+/** Admin: copy all scouting on the server into a backup (newest 10 are kept). */
+export async function backupScouting(label = 'manual backup'): Promise<number> {
+  const { data, error } = await serverOrThrow().rpc('admin_backup_scouting', { p_label: label });
+  if (error) throw new Error(/fetch|network/i.test(error.message) ? 'No connection. Try again when online.' : error.message);
+  return Number(data);
+}
+
+export async function listBackups(): Promise<BackupInfo[]> {
+  const { data, error } = await serverOrThrow().rpc('admin_list_backups');
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as BackupInfo[]).map((b) => ({ ...b, id: Number(b.id) }));
+}
