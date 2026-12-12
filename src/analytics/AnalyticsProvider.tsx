@@ -1,4 +1,5 @@
 'use client';
+import { feedFilter } from '@/data/settings';
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -10,7 +11,8 @@ const Ctx = createContext<AnalyticsModel | null>(null);
 /** Builds the analytics model once for the whole app (recomputes on any data change). */
 export function AnalyticsProvider({ children }: { children: ReactNode }) {
   const teams = useLiveQuery(() => db.teams.toArray(), []);
-  const matches = useLiveQuery(() => db.matches.toArray(), []);
+  const feedOn = useSettings().bunnybotsFeed;
+  const matches = useLiveQuery(async () => feedFilter(await db.matches.toArray(), feedOn), [feedOn]);
   const submissions = useLiveQuery(() => db.scout_submissions.toArray(), []);
   const reports = useLiveQuery(() => db.robot_reports.toArray(), []);
   const events = useLiveQuery(() => db.scout_events.toArray(), []);

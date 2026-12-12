@@ -54,7 +54,7 @@ export function OfficialDataPoller() {
 
   const ready = auth.status === 'local' || auth.status === 'signed_in';
   const base = settings.tbaUrl;
-  const live = !prefs.demo && ready && settings.dataMode === 'live' && !!base;
+  const live = !prefs.demo && ready && settings.dataMode === 'live' && settings.bunnybotsFeed && !!base;
 
   useEffect(() => {
     if (timer.current) clearInterval(timer.current);

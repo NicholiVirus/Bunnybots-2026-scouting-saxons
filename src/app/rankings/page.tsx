@@ -1,8 +1,9 @@
 'use client';
+import { feedFilter } from '@/data/settings';
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
-import { useMatches } from '@/data/hooks';
+import { useMatches, useSettings } from '@/data/hooks';
 import { computeRankings, teamRecords } from '@/analytics/rankings';
 import { isOurTeam } from '@/config/event';
 import { Badge, Empty, PageTitle, cx, pct } from '@/components/ui';
@@ -11,7 +12,8 @@ import { TeamChip, usePhotoMap } from '@/components/TeamChip';
 import { SOURCE_LABEL } from '@/sources/DataSource';
 
 export default function RankingsPage() {
-  const official = useLiveQuery(() => db.rankings.toArray(), [], []);
+  const feedOn = useSettings().bunnybotsFeed;
+  const official = useLiveQuery(async () => feedFilter(await db.rankings.toArray(), feedOn), [feedOn], []);
   const matches = useMatches() ?? [];
   const photos = usePhotoMap();
   const records = useMemo(() => teamRecords(matches), [matches]);

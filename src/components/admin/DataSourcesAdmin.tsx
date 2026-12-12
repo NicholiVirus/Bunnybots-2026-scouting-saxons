@@ -80,6 +80,13 @@ function LiveFeed() {
               onBlur={() => void saveSetting('pollIntervalSec', Math.max(10, Number(poll) || 30))}
             />
           </Field>
+          <Field as="group" label="Bunnybots Alliance">
+            <Toggle
+              checked={s.bunnybotsFeed}
+              onChange={(v) => void saveSetting('bunnybotsFeed', v)}
+              label={s.bunnybotsFeed ? 'On: pulling and showing its data' : 'Off: not pulled, not shown'}
+            />
+          </Field>
           <Field as="group" label="Results mode">
             <Segmented
               value={s.dataMode}

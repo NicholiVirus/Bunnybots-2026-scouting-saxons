@@ -1,5 +1,6 @@
 'use client';
 /** Everything Alliance Selection Mode needs, derived once per render. */
+import { feedFilter } from '@/data/settings';
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/data/db';
@@ -21,8 +22,9 @@ export function useSelection(statMode: StatMode = 'avg') {
   const model = useAnalytics();
   const matches = useMatches() ?? [];
   const actions = useLiveQuery(() => db.draft_actions.toArray(), [], []);
-  const official = useLiveQuery(() => db.official_alliances.toArray(), [], []);
-  const rankings = useLiveQuery(() => db.rankings.toArray(), [], []);
+  const feedOn = useSettings().bunnybotsFeed;
+  const official = useLiveQuery(async () => feedFilter(await db.official_alliances.toArray(), feedOn), [feedOn], []);
+  const rankings = useLiveQuery(async () => feedFilter(await db.rankings.toArray(), feedOn), [feedOn], []);
   const teamsRows = useLiveQuery(() => db.teams.toArray(), [], []);
   const pickingAs = prefs.pickingAs || '611';
   const entries = useLiveQuery(() => db.picklist_entries.where('picking_team').equals(pickingAs).toArray(), [pickingAs], []);

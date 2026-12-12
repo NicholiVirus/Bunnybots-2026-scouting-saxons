@@ -3,7 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from './db';
-import { readSettings } from './settings';
+import { feedFilter, readSettings } from './settings';
 import type { MatchRow, Team } from './types';
 import { compareTeamIds, defaultTeamIdContext, type TeamIdContext } from '@/lib/teamIds';
 
@@ -17,12 +17,13 @@ export function useTeamMap(): Map<string, Team> {
 }
 
 export function useMatches(): MatchRow[] | undefined {
+  const on = useSettings().bunnybotsFeed;
   return useLiveQuery(
     async () =>
-      (await db.matches.toArray()).sort((a, b) =>
+      feedFilter(await db.matches.toArray(), on).sort((a, b) =>
         a.comp_level === b.comp_level ? a.match_number - b.match_number : a.comp_level === 'qm' ? -1 : 1,
       ),
-    [],
+    [on],
   );
 }
 

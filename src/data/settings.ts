@@ -15,6 +15,8 @@ export interface EventSettings {
   branding: { path: string; type: string; updated_at: string } | null;
   splashEnabled: boolean;
   draftSource: 'auto' | 'official' | 'local';
+  /** Admin toggle: pull AND show Bunnybots Alliance data (off = it is neither fetched nor shown). */
+  bunnybotsFeed: boolean;
 }
 
 export const SETTING_KEYS = {
@@ -29,6 +31,7 @@ export const SETTING_KEYS = {
   branding: 'branding',
   splashEnabled: 'splash_enabled',
   draftSource: 'draft_source',
+  bunnybotsFeed: 'bunnybots_feed',
 } as const satisfies Record<keyof EventSettings, string>;
 
 export function readSettings(rows: SettingRow[] | undefined): EventSettings {
@@ -49,6 +52,12 @@ export function readSettings(rows: SettingRow[] | undefined): EventSettings {
     publicBoard: { enabled: !!pb?.enabled, token: pb?.token ?? '' },
     branding: (m.get('branding') as EventSettings['branding']) ?? null,
     splashEnabled: m.has('splash_enabled') ? m.get('splash_enabled') !== false : true,
+    bunnybotsFeed: m.has('bunnybots_feed') ? m.get('bunnybots_feed') !== false : true,
     draftSource: ((m.get('draft_source') as EventSettings['draftSource']) || 'auto') as EventSettings['draftSource'],
   };
+}
+
+/** Hides Bunnybots Alliance (source 'api') rows while the admin toggle is off. */
+export function feedFilter<T extends { source?: string }>(rows: readonly T[], on: boolean): T[] {
+  return on ? [...rows] : rows.filter((r) => r.source !== 'api');
 }

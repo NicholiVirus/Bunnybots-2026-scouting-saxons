@@ -1,4 +1,6 @@
 'use client';
+import { useSettings } from '@/data/hooks';
+import { feedFilter } from '@/data/settings';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -28,7 +30,11 @@ export default function MatchPage() {
 
 function MatchInner() {
   const key = useSearchParams().get('key') ?? '';
-  const m = useLiveQuery(() => (key ? db.matches.get(key) : undefined), [key]);
+  const feedOn = useSettings().bunnybotsFeed;
+  const m = useLiveQuery(async () => {
+    const row = key ? await db.matches.get(key) : undefined;
+    return row && feedFilter([row], feedOn)[0];
+  }, [key, feedOn]);
   if (m === undefined) return <Empty title={key ? `Match ${key} not found` : 'No match selected'} />;
   return (
     <div className="mx-auto max-w-5xl space-y-4">
