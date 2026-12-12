@@ -3,10 +3,11 @@ import { ROSTER } from '@/config/event';
 import { compareTeamIds, defaultTeamIdContext, displayTeam, normalizeTeamId } from './teamIds';
 
 describe('team roster', () => {
-  it('seeds all 28 robots with string ids', () => {
-    expect(ROSTER).toHaveLength(28);
-    expect(new Set(ROSTER.map((t) => t.id)).size).toBe(28);
-    expect(ROSTER.filter((t) => t.status === 'expected').map((t) => t.id)).toEqual(['2537b', '4472b', '5243b', '5338b']);
+  it('seeds the 24 teams on the official schedule (plus 5 withdrawn) with string ids', () => {
+    expect(ROSTER).toHaveLength(29);
+    expect(new Set(ROSTER.map((t) => t.id)).size).toBe(29);
+    expect(ROSTER.filter((t) => t.status !== 'withdrawn')).toHaveLength(24);
+    expect(ROSTER.filter((t) => t.status === 'withdrawn').map((t) => t.id).sort()).toEqual(['2537b', '4472b', '5243b', '5338b', '5353']);
   });
 });
 

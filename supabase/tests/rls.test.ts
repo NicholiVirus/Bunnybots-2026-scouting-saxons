@@ -129,7 +129,7 @@ describe('Public (not signed in)', () => {
     expect((await rows(`select public.get_public_board('wrong') as b`))[0].b).toBeNull();
     const b = (await rows(`select public.get_public_board('secret-token-123') as b`))[0].b as Record<string, unknown[]>;
     expect(b).not.toBeNull();
-    expect(b.teams.length).toBe(28);
+    expect(b.teams.length).toBe(29);
     const pl = b.picklists as Record<string, unknown>[];
     expect(pl.map((e) => e.team_id)).toEqual(['449']); // DNP rows never leave the server
     expect(JSON.stringify(b)).not.toContain('private note');
@@ -151,7 +151,7 @@ describe('Public (not signed in)', () => {
 describe('Viewer (read-only)', () => {
   it('can read but cannot write anything', async () => {
     await asUser(U.viewer);
-    expect((await rows(`select id from public.teams`)).length).toBe(28);
+    expect((await rows(`select id from public.teams`)).length).toBe(29);
     await expect(rows(`insert into public.teams (id, number, name) values ('9998', 9998, 'x')`)).rejects.toThrow(DENIED);
     expect(await affected(`update public.teams set name = 'hacked' where id = '611'`)).toBe(0);
     expect(await affected(`delete from public.teams where id = '611'`)).toBe(0);
