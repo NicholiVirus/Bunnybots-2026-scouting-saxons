@@ -40,7 +40,7 @@ async function loadProfile(session: Session) {
     userId: uid,
     email: session.user.email ?? null,
     profile: cached ?? null,
-    role: cached?.role ?? authStore.get().role ?? 'viewer',
+    role: cached?.role ?? authStore.get().role ?? 'scout',
   });
   const sb = getSupabase();
   if (!sb) return;

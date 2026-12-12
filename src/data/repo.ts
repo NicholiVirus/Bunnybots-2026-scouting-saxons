@@ -53,6 +53,9 @@ export interface WriteOpts {
 function serverPayload(name: SyncedTable, r: AnyRow, columns?: readonly string[], always: readonly string[] = []): AnyRow {
   const payload: AnyRow = columns ? Object.fromEntries([TABLE_KEY[name], ...columns, ...always].filter((c) => c in r).map((c) => [c, r[c]])) : { ...r };
   delete payload.updated_at;
+  // Writing a whole row means "this row exists": un-hide a server row with the same key that was
+  // deleted earlier (e.g. the real Q1 arriving after the placeholder Q1 was cleared).
+  if (!columns && !('deleted_at' in payload)) payload.deleted_at = null;
   return payload;
 }
 

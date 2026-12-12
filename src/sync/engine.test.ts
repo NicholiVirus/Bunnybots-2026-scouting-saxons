@@ -68,6 +68,8 @@ describe('sync engine — push', () => {
     await e.push();
     expect(calls.map((c) => c.kind)).toEqual(['upsert', 'rpc:submit_scouting']);
     expect((calls[0].payload as Record<string, unknown>).updated_at).toBeUndefined(); // server owns updated_at
+    // a whole-row write un-hides a server row with the same key that was cleared earlier
+    expect((calls[0].payload as Record<string, unknown>).deleted_at).toBeNull();
     expect(await db.outbox.count()).toBe(0);
   });
 

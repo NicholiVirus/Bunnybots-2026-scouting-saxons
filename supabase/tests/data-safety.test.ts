@@ -190,3 +190,21 @@ describe('history and backups', () => {
     await expect(rows(`select * from private.scouting_snapshots`)).rejects.toThrow(/permission denied/i);
   });
 });
+
+describe('cleared official results come back when real ones arrive', () => {
+  it('new content for a cleared match key is visible again; an identical re-send stays hidden', async () => {
+    await asSuper();
+    await db.exec(`insert into public.matches (key, comp_level, match_number, label, red, blue, played, source)
+                   values ('Q9', 'qm', 9, 'Q9', '{1,2,3}', '{4,5,6}', true, 'api')`);
+    await db.exec(`update public.matches set deleted_at = now() where key = 'Q9'`);
+    // an old app version upserts without deleted_at
+    await db.exec(`insert into public.matches (key, comp_level, match_number, label, red, blue, played, source)
+                   values ('Q9', 'qm', 9, 'Q9', '{1,2,3}', '{4,5,6}', true, 'api')
+                   on conflict (key) do update set red = excluded.red, blue = excluded.blue`);
+    expect((await one(`select deleted_at from public.matches where key = 'Q9'`)).deleted_at).not.toBeNull();
+    await db.exec(`insert into public.matches (key, comp_level, match_number, label, red, blue, played, source)
+                   values ('Q9', 'qm', 9, 'Q9', '{611,449,321}', '{526,3504,686}', false, 'api')
+                   on conflict (key) do update set red = excluded.red, blue = excluded.blue, played = excluded.played`);
+    expect(await one(`select deleted_at, red from public.matches where key = 'Q9'`)).toMatchObject({ deleted_at: null, red: ['611', '449', '321'] });
+  });
+});

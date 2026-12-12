@@ -92,12 +92,13 @@ beforeAll(async () => {
 });
 
 describe('sign-up roles', () => {
-  it('first account is admin, later accounts default to viewer', async () => {
+  it('first account is admin, later accounts default to scout', async () => {
     await asSuper();
     const r = await rows(`select id, role from public.profiles order by created_at, id`);
     const byId = Object.fromEntries(r.map((x) => [x.id, x.role]));
     expect(byId[U.admin]).toBe('admin');
-    expect(byId[U.viewer]).toBe('viewer');
+    expect(byId[U.viewer]).toBe('scout');
+    await rows(`update public.profiles set role = 'viewer' where id = $1`, [U.viewer]); // the viewer tests need one
   });
 });
 
@@ -372,10 +373,10 @@ describe('Admin by passcode', () => {
     const fresh = '00000000-0000-4000-8000-0000000000aa';
     await asSuper();
     await db.query(`insert into auth.users (id, email, raw_user_meta_data) values ($1, 'fresh@example.com', '{"full_name":"Fresh"}')`, [fresh]);
-    expect(await roleOf(fresh)).toBe('viewer');
+    expect(await roleOf(fresh)).toBe('scout');
     await asUser(fresh);
     expect(await claim('nope')).toBeNull();
-    expect(await roleOf(fresh)).toBe('viewer');
+    expect(await roleOf(fresh)).toBe('scout');
     await asUser(fresh);
     expect(await claim(' ssti ')).toBe('admin');
     expect(await roleOf(fresh)).toBe('admin');
